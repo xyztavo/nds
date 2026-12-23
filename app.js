@@ -178,23 +178,29 @@
       if (game.type === 'homebrew') {
         return { game, url: game.romPath, filename: game.romFile };
       }
-      if (!hasLocalRom(game)) continue;
       let edition = null;
       if (route.editionSlug) {
         edition = game.editions.find(
           (item) => normalizeSlug(item.id) === route.editionSlug || normalizeSlug(item.label) === route.editionSlug
         );
       }
-      if (!edition) {
+      if (!edition && hasLocalRom(game)) {
         edition = game.editions.find((item) => game.localRoms[item.id]) || null;
       }
-      const entry = edition ? game.localRoms[edition.id] : null;
-      if (!entry) continue;
+      if (!edition) edition = game.editions[0] || null;
+      const entry = edition && game.localRoms ? game.localRoms[edition.id] : null;
+      if (entry) {
+        return {
+          game,
+          editionId: edition.id,
+          url: entry.path,
+          filename: entry.path.split('/').pop(),
+        };
+      }
+      // Sem ROM local (ex.: site público): abre a ficha do hack com o patch.
       return {
         game,
-        editionId: edition.id,
-        url: entry.path,
-        filename: entry.path.split('/').pop(),
+        editionIndex: edition ? game.editions.indexOf(edition) : 0,
       };
     }
     return null;
@@ -645,9 +651,9 @@
     }
   }
 
-  function openGameDialog(game) {
+  function openGameDialog(game, editionIndex = 0) {
     state.dialogGame = game;
-    state.dialogEditionIndex = 0;
+    state.dialogEditionIndex = Math.max(0, Math.min(game.editions ? game.editions.length - 1 : 0, editionIndex));
     state.dialogSession += 1;
     state.patchDownload = null;
     if (game.type === 'homebrew') renderHomebrewDialog(game);
@@ -1059,6 +1065,10 @@
   async function tryAutoOpenRoute() {
     const routed = findRoutedGame();
     if (!routed) return;
+    if (!routed.url) {
+      openGameDialog(routed.game, routed.editionIndex || 0);
+      return;
+    }
     state.autoFullscreen = true;
     await playRomFromUrl(routed.url, routed.filename, routed.game, null);
   }
