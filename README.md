@@ -17,6 +17,12 @@ funcionando para qualquer `.nds` seu.
 > prontos para jogar na sua máquina, use o `build-roms.mjs` com os seus próprios
 > dumps originais (veja abaixo).
 
+## Publicação
+
+- Site público: <https://nds.lunai.monster> (Cloudflare Worker `nds-web`, código em <https://github.com/xyztavo/nds>).
+- Para publicar de novo: `node cloudflare/deploy.mjs` (requer Wrangler autenticado; usa os arquivos estáticos + `cloudflare/worker.mjs` com headers COOP/COEP e fallback de rotas).
+- O deploy público inclui **somente** o site, o catálogo de patches e os três homebrew livres. `base-roms/`, `.cache/`, o `games/local-manifest.json` local e as ROMs comerciais geradas pelo `build-roms.mjs` ficam de fora (veja `.gitignore` e `cloudflare/deploy.mjs`).
+
 ## Como rodar
 
 O EmulatorJS usa `fetch` para carregar scripts, WASM e localização, então
