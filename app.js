@@ -51,6 +51,7 @@
     patchDownload: null,
     playingHomebrew: false,
     autoFullscreen: false,
+    autoStart: false,
     openingRoute: false,
   };
 
@@ -142,15 +143,20 @@
       if (alias.endsWith('-ds')) aliases.add(alias.slice(0, -3));
       if (alias.startsWith('the-')) aliases.add(alias.slice(4));
     }
-    if (game.id === 'timeless-diamond-spaceless-pearl') {
-      ['timeless-diamond', 'spaceless-pearl', 'timeless-diamond-spaceless-pearl'].forEach((alias) => aliases.add(alias));
-    }
-    if (game.id === 'following-black-white-2') {
-      ['following-black-2', 'following-white-2', 'following-black-and-white-2'].forEach((alias) => aliases.add(alias));
-    }
-    if (game.id === 'flucient-platinum') {
-      aliases.add('fluent-platinum');
-    }
+    const extraAliases = {
+      'boundless-black-2': ['black-2', 'black2', 'pokemon-black-2', 'boundless', 'black-2-boundless'],
+      'platinum-reforged': ['platinum', 'reforged', 'platinum-pt'],
+      'heartfelt-gold': ['heartfelt', 'heartgold', 'heart-gold', 'gold'],
+      'following-black-white-2': ['following', 'following-black-2', 'following-white-2', 'following-black-and-white-2', 'black-white-2'],
+      'kindred-gold': ['kindred'],
+      'hardlove-gold': ['hardlove'],
+      'flucient-platinum': ['flucient', 'fluent-platinum'],
+      'timeless-diamond-spaceless-pearl': ['timeless', 'timeless-diamond', 'spaceless-pearl', 'timeless-diamond-spaceless-pearl'],
+      'delve': ['delve-nds'],
+      'monty-hall-ds': ['monty', 'monty-hall'],
+      'blimp-chicken': ['blimp', 'blimp-chicken-ds'],
+    };
+    (extraAliases[game.id] || []).forEach((alias) => aliases.add(alias));
     return aliases;
   }
 
@@ -798,6 +804,7 @@
       button.textContent = 'Carregando .nds…';
       if (status) status.textContent = `Buscando ${filename}…`;
     }
+    state.autoStart = fromRoute;
     if (fromRoute) {
       state.openingRoute = true;
       document.body.classList.add('is-playing');
@@ -1021,11 +1028,24 @@
     }
 
     window.EJS_ready = () => {
+      if (state.autoStart) {
+        state.autoStart = false;
+        setStatus('ready', 'Iniciando…');
+        window.setTimeout(() => {
+          const startBtn = document.querySelector('.ejs_start_button');
+          if (startBtn) startBtn.click();
+        }, 30);
+        return;
+      }
       setStatus('ready', 'Pronto — clique em “Jogar”');
     };
 
     window.EJS_onGameStart = () => {
-      setStatus('running', 'Em execução');
+      if (state.autoFullscreen && !document.fullscreenElement) {
+        setStatus('running', 'Rodando — clique na tela para ativar o som e tela cheia');
+      } else {
+        setStatus('running', 'Em execução');
+      }
     };
 
     const script = document.createElement('script');
@@ -1040,7 +1060,10 @@
     document.body.appendChild(script);
   }
 
-  els.startBtn.addEventListener('click', startEmulation);
+  els.startBtn.addEventListener('click', () => {
+    state.autoStart = false;
+    startEmulation();
+  });
   els.resetBtn.addEventListener('click', resetToSetup);
 
   async function loadLocalManifest() {
@@ -1083,6 +1106,39 @@
     },
     true
   );
+
+  // Guarda os AudioContexts criados pelo EmulatorJS para retomar o som no
+  // primeiro gesto quando a ROM inicia automaticamente por rota direta.
+  function trackAudioContexts() {
+    if (window.__ndsAudioPatched) return;
+    const Native = window.AudioContext || window.webkitAudioContext;
+    if (!Native) return;
+    window.__ndsAudioContexts = [];
+    class TrackedAudioContext extends Native {
+      constructor(...args) {
+        super(...args);
+        window.__ndsAudioContexts.push(this);
+      }
+    }
+    window.AudioContext = TrackedAudioContext;
+    if (window.webkitAudioContext) window.webkitAudioContext = TrackedAudioContext;
+    window.__ndsAudioPatched = true;
+  }
+
+  function onFirstGesture() {
+    for (const ctx of window.__ndsAudioContexts || []) {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    }
+    if (state.autoFullscreen && !document.fullscreenElement) requestGameFullscreen();
+    if (els.statusText && els.statusText.textContent.includes('clique na tela')) {
+      setStatus('running', 'Em execução');
+    }
+  }
+
+  trackAudioContexts();
+  document.addEventListener('pointerdown', onFirstGesture, true);
+  document.addEventListener('touchstart', onFirstGesture, { capture: true, passive: true });
+  document.addEventListener('keydown', onFirstGesture, true);
 
   renderCatalog();
   updateReadyCount();
