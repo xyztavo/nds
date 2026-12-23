@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Blimp Chicken DS">
+  <defs>
+    <pattern id="stripes" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="24" height="24" fill="#e8b62c"/>
+      <rect width="12" height="24" fill="#d0202b"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="480" fill="#182a4a"/>
+  <circle cx="654" cy="116" r="70" fill="#f3c638"/>
+  <path d="M0 340L70 288L128 322L196 250L262 318L330 276L398 330L468 264L534 320L604 286L672 326L744 270L800 312V480H0Z" fill="#0f1a2f"/>
+  <g fill="#0b1425">
+    <rect x="36" y="372" width="68" height="108"/>
+    <rect x="118" y="400" width="54" height="80"/>
+    <rect x="196" y="352" width="72" height="128"/>
+    <rect x="292" y="392" width="58" height="88"/>
+    <rect x="372" y="348" width="82" height="132"/>
+    <rect x="478" y="398" width="56" height="82"/>
+    <rect x="552" y="366" width="70" height="114"/>
+    <rect x="642" y="404" width="52" height="76"/>
+    <rect x="708" y="358" width="64" height="122"/>
+  </g>
+  <g fill="#f3c638">
+    <rect x="54" y="390" width="10" height="14"/><rect x="78" y="410" width="10" height="14"/>
+    <rect x="216" y="374" width="10" height="14"/><rect x="242" y="404" width="10" height="14"/>
+    <rect x="394" y="372" width="10" height="14"/><rect x="424" y="410" width="10" height="14"/>
+    <rect x="570" y="386" width="10" height="14"/><rect x="596" y="420" width="10" height="14"/>
+    <rect x="728" y="382" width="10" height="14"/>
+  </g>
+  <!-- blimp -->
+  <g transform="translate(330 128) rotate(-8)">
+    <ellipse cx="0" cy="0" rx="148" ry="54" fill="#e9e5dc"/>
+    <path d="M-148 0C-110-54 80-54 148 0C80 54-110 54-148 0Z" fill="#e9e5dc"/>
+    <path d="M-148 0H148" stroke="#101312" stroke-width="3"/>
+    <path d="M-62-46L-84-74H-24L-8-46Z" fill="#d0202b"/>
+    <path d="M-62 46L-84 74H-24L-8 46Z" fill="#d0202b"/>
+    <rect x="58" y="12" width="76" height="32" fill="#101312"/>
+    <g fill="#f3c638"><circle cx="76" cy="28" r="6"/><circle cx="96" cy="28" r="6"/><circle cx="116" cy="28" r="6"/></g>
+    <path d="M148 0L186-22V22Z" fill="#d0202b"/>
+  </g>
+  <!-- chicken silhouette in sky -->
+  <g transform="translate(122 112)" fill="#e9e5dc">
+    <path d="M30 32C42 10 68 4 88 16C104 6 128 12 134 30C154 34 168 48 168 62C150 60 138 54 128 44C122 62 108 74 88 76L92 94H78L74 78C54 78 38 68 30 52L8 58L22 42L2 36L26 32Z"/>
+    <circle cx="122" cy="30" r="4" fill="#101312"/>
+    <path d="M164 50L184 56L164 62Z" fill="#f3c638"/>
+  </g>
+  <g font-family="'Barlow Condensed','Arial Narrow',Arial,sans-serif" font-weight="800" text-anchor="middle">
+    <text x="400" y="422" font-size="98" fill="#e9e5dc" stroke="#101312" stroke-width="10" paint-order="stroke" letter-spacing="2">BLIMP CHICKEN</text>
+    <text x="400" y="462" font-size="24" fill="#f3c638" letter-spacing="4" font-weight="600">HOMEBREW · CC0 · NINTENDO DS</text>
+  </g>
+</svg>

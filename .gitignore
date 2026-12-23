@@ -1,0 +1,15 @@
+# Bases comerciais e caches locais (nunca vão para o repositório)
+base-roms/
+.cache/
+
+# ROMs geradas localmente pelo build-roms.mjs (patches de jogos comerciais)
+games/local-manifest.json
+games/boundless-black-2.nds
+games/platinum-reforged.nds
+games/heartfelt-gold*.nds
+games/following-black-white-2*.nds
+games/kindred-gold.nds
+games/hardlove-gold.nds
+games/flucient-platinum*.nds
+games/timeless-diamond*.nds
+games/*.part

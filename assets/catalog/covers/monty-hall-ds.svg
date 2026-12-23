@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Monty Hall DS">
+  <rect width="800" height="480" fill="#10151b"/>
+  <g opacity="0.35" stroke="#2a3642" stroke-width="2">
+    <path d="M0 60H800M0 120H800M0 180H800M0 240H800M0 300H800M0 360H800M0 420H800"/>
+  </g>
+  <rect x="0" y="0" width="16" height="480" fill="#d0202b"/>
+  <g font-family="'Arial Narrow','Helvetica Neue',Arial,sans-serif" font-weight="800">
+    <text x="46" y="104" font-size="32" fill="#67d8de" letter-spacing="4">THE MONTY HALL</text>
+    <text x="44" y="200" font-size="86" fill="#f0ead9" letter-spacing="1">PROBLEM</text>
+    <text x="48" y="256" font-size="22" fill="#a79fb8" letter-spacing="3">ESCOLHA. TROQUE OU FIQUE?</text>
+    <text x="48" y="430" font-size="19" fill="#67d8de" letter-spacing="3">HOMEBREW · MIT · NINTENDO DS</text>
+  </g>
+  <!-- doors -->
+  <g transform="translate(520 98)">
+    <rect x="0" y="0" width="76" height="230" fill="#d0202b" stroke="#f0ead9" stroke-width="4"/>
+    <rect x="100" y="0" width="76" height="230" fill="#e0a51c" stroke="#f0ead9" stroke-width="4"/>
+    <rect x="200" y="0" width="76" height="230" fill="#67d8de" stroke="#f0ead9" stroke-width="4"/>
+    <text x="38" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="60" fill="#fff">1</text>
+    <text x="138" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="60" fill="#fff">2</text>
+    <text x="238" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="60" fill="#fff">3</text>
+    <circle cx="18" cy="118" r="5" fill="#f0ead9"/>
+    <circle cx="118" cy="118" r="5" fill="#f0ead9"/>
+    <circle cx="218" cy="118" r="5" fill="#f0ead9"/>
+  </g>
+  <!-- question mark -->
+  <g font-family="Arial,sans-serif" font-weight="800" text-anchor="middle">
+    <rect x="618" y="24" width="64" height="64" fill="#d0202b"/>
+    <text x="650" y="72" font-size="48" fill="#fff">?</text>
+  </g>
+  <rect x="752" y="388" width="28" height="28" fill="#e0a51c"/>
+  <rect x="476" y="388" width="28" height="28" fill="#67d8de"/>
+</svg>

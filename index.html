@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Catálogo de hacks e homebrew para Nintendo DS com emulador melonDS no navegador. Rode suas ROMs .nds localmente, sem instalar nada.">
+  <title>NDS Web — Nintendo DS no navegador</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23141412'/%3E%3Crect x='6' y='6' width='52' height='52' fill='%23d0202b'/%3E%3Ctext x='32' y='45' font-family='Arial Narrow,Arial,sans-serif' font-weight='800' font-size='32' text-anchor='middle' fill='%23fff'%3EDS%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/ibm-plex-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalogo">Pular para o catálogo</a>
+
+  <header class="site-header">
+    <div class="topbar">
+      <a class="brand" href="#" aria-label="NDS Web — início">
+        <span class="brand-mark" aria-hidden="true">DS</span>
+        <span class="brand-name">NDS<em>/</em>WEB</span>
+      </a>
+      <nav class="topnav" aria-label="Navegação principal">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#meu-arquivo">Meu .nds</a>
+        <a href="#como-funciona">Como funciona</a>
+      </nav>
+      <button id="top-open-rom" class="top-cta" type="button">Abrir .nds</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span aria-hidden="true"></span>Emulador no navegador · melonDS / WebAssembly</p>
+        <h1 id="hero-title">Nintendo DS<br><span>direto no navegador.</span></h1>
+        <p class="hero-lead">
+          Escolha um hack na biblioteca, abra sua própria ROM ou experimente homebrew livre.
+          Tudo roda localmente no navegador, sem instalar nada e sem enviar arquivos para servidor.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="#catalogo">Ver catálogo</a>
+          <button id="hero-open-rom" class="btn btn-outline" type="button">Abrir minha ROM</button>
+        </div>
+        <dl class="hero-stats">
+          <div><dt>Hacks NDS</dt><dd>08</dd></div>
+          <div><dt>Prontos p/ jogar</dt><dd id="stat-ready">09</dd></div>
+          <div><dt>Seus arquivos</dt><dd>Local</dd></div>
+        </dl>
+      </div>
+
+      <aside id="meu-arquivo" class="rom-panel" aria-labelledby="rom-panel-title">
+        <div class="panel-head">
+          <span class="panel-tag">01 / Meu arquivo</span>
+          <span id="rom-led" class="led" aria-hidden="true"></span>
+        </div>
+        <h2 id="rom-panel-title">Abra um <code>.nds</code></h2>
+        <p class="panel-note">Arraste sua ROM para cá ou escolha do computador. O arquivo não sai do seu dispositivo.</p>
+
+        <label id="dropzone" class="dropzone" for="rom-input">
+          <input id="rom-input" type="file" accept=".nds,application/octet-stream" autocomplete="off">
+          <span class="drop-icon" aria-hidden="true">↓</span>
+          <span class="drop-title" id="drop-title">Arraste seu .nds aqui</span>
+          <span class="drop-sub" id="drop-sub">ou clique para procurar no dispositivo</span>
+        </label>
+
+        <button id="start-btn" class="btn btn-primary btn-block" type="button" disabled>Iniciar emulação</button>
+
+        <details class="bios">
+          <summary>BIOS da DS <span class="optional">(opcional)</span></summary>
+          <p class="bios-help">
+            O melonDS tem <strong>FreeBIOS</strong> embutido e inicia sem BIOS na maioria dos casos.
+            Se você tem os dumps dos três arquivos, selecione-os para usar o boot original.
+            Se o jogo abrir em tela branca/preta com BIOS ativa, remova os arquivos e volte ao FreeBIOS.
+          </p>
+          <div class="bios-grid">
+            <label class="file-pill">
+              <span>bios7.bin</span>
+              <input id="bios7" type="file" accept=".bin" autocomplete="off">
+              <small id="bios7-name">não selecionado</small>
+            </label>
+            <label class="file-pill">
+              <span>bios9.bin</span>
+              <input id="bios9" type="file" accept=".bin" autocomplete="off">
+              <small id="bios9-name">não selecionado</small>
+            </label>
+            <label class="file-pill">
+              <span>firmware.bin</span>
+              <input id="firmware" type="file" accept=".bin" autocomplete="off">
+              <small id="firmware-name">não selecionado</small>
+            </label>
+          </div>
+          <p id="bios-status" class="hint">Nenhum BIOS selecionado — será usado o FreeBIOS do melonDS.</p>
+        </details>
+
+        <p class="panel-foot">Dica: o save e os save states ficam no IndexedDB do navegador.</p>
+      </aside>
+    </section>
+
+    <section id="catalogo" class="catalog" aria-labelledby="catalog-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow"><span aria-hidden="true"></span>02 / Biblioteca</p>
+          <h2 id="catalog-title">Escolha um jogo</h2>
+        </div>
+        <p class="section-note">
+          Os jogos marcados com <strong>Jogar agora</strong> já estão prontos no servidor — abra
+          um card e clique no botão para rodar direto no navegador. Os hacks do
+          <a href="https://midias.heypikachu.com/" target="_blank" rel="noopener">Hey!Pikachu</a>
+          são distribuídos como patches; use sua própria ROM original para aplicar.
+        </p>
+      </div>
+
+      <div class="catalog-tools">
+        <div class="filter-group" role="group" aria-label="Filtrar catálogo">
+          <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">Todos</button>
+          <button class="filter-btn" type="button" data-filter="hack" aria-pressed="false">Hacks NDS</button>
+          <button class="filter-btn" type="button" data-filter="completa" aria-pressed="false">Completos</button>
+          <button class="filter-btn" type="button" data-filter="homebrew" aria-pressed="false">Homebrew livre</button>
+        </div>
+        <label class="search-box">
+          <span class="sr-only">Buscar no catálogo</span>
+          <input id="catalog-search" type="search" placeholder="Buscar por título, base ou autor…" autocomplete="off">
+        </label>
+      </div>
+
+      <div id="catalog-grid" class="catalog-grid" aria-live="polite"></div>
+      <p id="catalog-empty" class="catalog-empty" hidden>Nenhum jogo encontrado com esses filtros.</p>
+    </section>
+
+    <section id="como-funciona" class="howto" aria-labelledby="howto-title">
+      <div class="howto-head">
+        <p class="eyebrow"><span aria-hidden="true"></span>03 / Manual rápido</p>
+        <h2 id="howto-title">Como funciona</h2>
+      </div>
+      <div class="howto-grid">
+        <article class="howto-step">
+          <span class="howto-num">01</span>
+          <h3>Escolha na biblioteca</h3>
+          <p>Abra a ficha de um hack para ver a ROM base necessária, o tamanho do patch, a versão e as capturas. Os patches são públicos no repositório do Hey!Pikachu.</p>
+        </article>
+        <article class="howto-step">
+          <span class="howto-num">02</span>
+          <h3>Aplique o patch</h3>
+          <p>Baixe o patch ou use o aplicador do próprio Hey!Pikachu no navegador, com a sua ROM original. O processo valida o SHA-256 da base; nada é enviado para nós.</p>
+        </article>
+        <article class="howto-step">
+          <span class="howto-num">03</span>
+          <h3>Abra o .nds aqui</h3>
+          <p>Com a ROM remontada em mãos, carregue o arquivo em “Meu arquivo”. O melonDS roda em WebAssembly dentro do navegador, com saves locais.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <p class="footer-brand">NDS/WEB</p>
+        <p>Projeto independente, sem afiliação com a Nintendo. Nenhuma ROM original, BIOS ou jogo comercial é distribuído aqui. Pokémon é marca registrada de Nintendo, Creatures Inc. e GAME FREAK inc.</p>
+      </div>
+      <div class="footer-meta">
+        <p>Hacks e patches: <a href="https://midias.heypikachu.com/" target="_blank" rel="noopener">Hey!Pikachu</a></p>
+        <p>EmulatorJS + melonDS (GPL-3.0) · <a href="THIRD-PARTY.md">Créditos e licenças</a></p>
+        <p>Fontes: Barlow Condensed e IBM Plex (SIL OFL)</p>
+      </div>
+    </div>
+  </footer>
+
+  <section id="stage" class="stage" hidden aria-label="Emulador">
+    <div class="stage-bar">
+      <div class="stage-title">
+        <span id="status-dot" class="status-dot" data-state="loading" aria-hidden="true"></span>
+        <div class="stage-name">
+          <span class="stage-kicker">Sessão local</span>
+          <strong id="stage-title">—</strong>
+        </div>
+        <span id="status-text" class="status-text">Carregando…</span>
+      </div>
+      <button id="reset-btn" class="btn btn-outline-light" type="button">Trocar ROM</button>
+    </div>
+
+    <div class="emulator-shell">
+      <div id="game"></div>
+    </div>
+
+    <p class="stage-hint">
+      No menu do EmulatorJS (sobre o jogo) ficam controles, tela cheia, volume, save states e layout das telas.
+      O primeiro clique em <strong>Jogar</strong> libera o áudio do navegador.
+    </p>
+  </section>
+
+  <dialog id="game-dialog" class="game-dialog" aria-labelledby="dlg-title">
+    <div class="dialog-inner">
+      <button id="dialog-close" class="dialog-close" type="button">Fechar <span aria-hidden="true">×</span></button>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+
+  <script src="catalog-data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
